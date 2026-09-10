@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form id = "getURL">
+        <label for="getURLInput">find URL</label>
+        <input id="getURLInput" placeholder="abcdef"> 
+        <button type="submit">Submit</button>
+    </form>
+    <div id = "getResponse"></div>
+    <br>
+    <br>
+    <br>
+    
+    <form id = "deleteURL">
+        <label for="deleteURLInput">delete URL</label>
+        <input id="deleteURLInput" placeholder="abcdef"> 
+        <button type="submit">Submit</button>
+    </form>
+    
+    <div id = "deleteResponse"></div>
+
+    <br>
+    <br>
+    <br>
+    
+    <form id = "createURL">
+        <label for="longURLInput">create URL</label>
+        <input id="longURLInput" placeholder="https://google.com">
+        <br>
+        <label for="customAlias">custom alias: </label>
+        <input id="customAlias" placeholder="abcdef">
+
+        <button type="submit">Submit</button>
+    </form>
+    
+    <div id = "createResponse"></div>
+
+    <script>
+        document.getElementById("getURL")
+        .addEventListener("submit",(e)=>{
+            e.preventDefault()
+            fetch(`/api/${document.getElementById("getURLInput").value}`).then(async res=>{
+                let final
+                result = await res.json()
+                if(res.ok){
+                    final = result.longURL
+                }else{
+                    final = result.error
+                }
+                document.getElementById("getResponse").textContent = `${final}`
+            })
+        })
+        document.getElementById("deleteURL")
+        .addEventListener("submit",(e)=>{
+            e.preventDefault()
+            fetch(`/api/${document.getElementById("deleteURLInput").value}`,{method:"DELETE"}).then(async res=>{
+                let final
+                if(res.ok){
+                    final = `${document.getElementById("deleteURLInput").value} deleted`
+                }else{
+                    final = (await res.json()).error
+                }
+                document.getElementById("deleteResponse").textContent = `${final}`
+            })
+        })
+        document.getElementById("createURL")
+        .addEventListener("submit",(e)=>{
+            e.preventDefault()
+            fetch("/api/shorten",
+            {headers:{'Content-Type':'application/json'},
+            method:"POST",
+            body:JSON.stringify({
+                longURL:document.getElementById("longURLInput").value,
+                customAlias:document.getElementById("customAlias").value})}
+            ).then(async res=>{
+                let final
+                result = await res.json()
+                if(res.ok){
+                    final = `${result.shortURLCode} to ${document.getElementById("longURLInput").value} link created`
+                }else{
+                    final = result.error
+                }
+                document.getElementById("createResponse").textContent = `${final}`
+            })
+        })
+        
+    </script>
+</body>
+</html>
